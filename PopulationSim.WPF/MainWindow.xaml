@@ -1,12 +1,84 @@
-﻿<Window x:Class="src.MainWindow"
+﻿<Window x:Class="PopulationSim.WPF.MainWindow"
         xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
         xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
-        xmlns:d="http://schemas.microsoft.com/expression/blend/2008"
-        xmlns:mc="http://schemas.openxmlformats.org/markup-compatibility/2006"
-        xmlns:local="clr-namespace:src"
-        mc:Ignorable="d"
-        Title="MainWindow" Height="450" Width="800">
-    <Grid>
+        xmlns:local="clr-namespace:PopulationSim.WPF"
+        Title="Population Simulation" Height="600" Width="900" WindowStartupLocation="CenterScreen">
+    <Grid Margin="15">
+        <Grid.ColumnDefinitions>
+            <ColumnDefinition Width="280"/>
+            <ColumnDefinition Width="*"/>
+        </Grid.ColumnDefinitions>
 
+        <StackPanel Grid.Column="0" Margin="0,0,15,0">
+            <TextBlock Text="Parameters" FontWeight="Bold" FontSize="18" Margin="0,0,0,10"/>
+
+            <Label Content="Initial Population"/>
+            <TextBox Text="{Binding InitialPopulation, UpdateSourceTrigger=PropertyChanged}"/>
+
+            <Label Content="Birth Rate (0.0 to 0.1)" Margin="0,10,0,0"/>
+            <Slider Minimum="0" Maximum="0.1" Value="{Binding BirthRate}" TickFrequency="0.005" IsSnapToTickEnabled="False"/>
+            <TextBox Text="{Binding BirthRate, StringFormat={}{0:F4}}" TextAlignment="Center" IsReadOnly="True"/>
+
+            <Label Content="Base Death Rate (0.0 to 0.1)" Margin="0,10,0,0"/>
+            <Slider Minimum="0" Maximum="0.1" Value="{Binding DeathRate}" TickFrequency="0.005" IsSnapToTickEnabled="False"/>
+            <TextBox Text="{Binding DeathRate, StringFormat={}{0:F4}}" TextAlignment="Center" IsReadOnly="True"/>
+
+            <Label Content="Net Migration per Year" Margin="0,10,0,0"/>
+            <TextBox Text="{Binding NetMigration, UpdateSourceTrigger=PropertyChanged}"/>
+
+            <Label Content="Mean Life Expectancy" Margin="0,10,0,0"/>
+            <TextBox Text="{Binding MeanLifeExpectancy, UpdateSourceTrigger=PropertyChanged}"/>
+
+            <Separator Margin="0,20"/>
+
+            <Button Content="Reset Simulation with Above Parameters" Command="{Binding ResetCommand}" Padding="5" FontWeight="Bold"/>
+
+            <TextBlock Text="File Operations" FontWeight="Bold" FontSize="18" Margin="0,20,0,10"/>
+            <Button Content="Load Parameters..." Command="{Binding LoadParametersCommand}" Padding="5" Margin="0,0,0,5"/>
+            <Button Content="Save Parameters..." Command="{Binding SaveParametersCommand}" Padding="5"/>
+        </StackPanel>
+
+        <StackPanel Grid.Column="1">
+            <TextBlock Text="Simulation State" FontWeight="Bold" FontSize="18" Margin="0,0,0,10"/>
+            <Border BorderBrush="LightGray" BorderThickness="1" Padding="10">
+                <Grid>
+                    <Grid.ColumnDefinitions>
+                        <ColumnDefinition Width="*"/>
+                        <ColumnDefinition Width="*"/>
+                    </Grid.ColumnDefinitions>
+                    <Grid.RowDefinitions>
+                        <RowDefinition Height="Auto"/>
+                        <RowDefinition Height="Auto"/>
+                    </Grid.RowDefinitions>
+
+                    <StackPanel Grid.Row="0" Grid.Column="0" Margin="5">
+                        <TextBlock Text="Current Year" FontSize="14" Foreground="Gray"/>
+                        <TextBlock Text="{Binding CurrentYear}" FontSize="28" FontWeight="Bold" />
+                    </StackPanel>
+
+                    <StackPanel Grid.Row="0" Grid.Column="1" Margin="5">
+                        <TextBlock Text="Total Population" FontSize="14" Foreground="Gray"/>
+                        <TextBlock Text="{Binding CurrentPopulation, StringFormat={}{0:N0}}" FontSize="28" FontWeight="Bold" />
+                    </StackPanel>
+
+                    <StackPanel Grid.Row="1" Grid.Column="0" Margin="5">
+                        <TextBlock Text="Births Last Year" FontSize="14" Foreground="Gray"/>
+                        <TextBlock Text="{Binding Births, StringFormat={}{0:N0}}" FontSize="20" FontWeight="SemiBold" Foreground="Green"/>
+                    </StackPanel>
+
+                    <StackPanel Grid.Row="1" Grid.Column="1" Margin="5">
+                        <TextBlock Text="Deaths Last Year" FontSize="14" Foreground="Gray"/>
+                        <TextBlock Text="{Binding Deaths, StringFormat={}{0:N0}}" FontSize="20" FontWeight="SemiBold" Foreground="Red"/>
+                    </StackPanel>
+                </Grid>
+            </Border>
+
+            <Button Content="Run Next Year" Command="{Binding NextYearCommand}" Padding="10" FontWeight="Bold" FontSize="16" Margin="0,20,0,0" Background="LightBlue"/>
+
+            <TextBlock Text="Visualization" FontWeight="Bold" FontSize="18" Margin="0,20,0,10"/>
+            <Border Background="Gainsboro" Height="200" CornerRadius="5">
+                <TextBlock Text="Chart will go here later." HorizontalAlignment="Center" VerticalAlignment="Center" FontSize="16" Foreground="DimGray"/>
+            </Border>
+        </StackPanel>
     </Grid>
 </Window>

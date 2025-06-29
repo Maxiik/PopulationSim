@@ -8,6 +8,11 @@ using System.Text.Json;
 using System.IO;
 using Microsoft.Win32;
 
+using System.Collections.ObjectModel;
+using LiveChartsCore;
+using LiveChartsCore.SkiaSharpView;
+using LiveChartsCore.SkiaSharpView.Painting;
+
 namespace PopulationSim.WPF.ViewModels;
 
 public class MainViewModel : INotifyPropertyChanged
@@ -30,25 +35,47 @@ public class MainViewModel : INotifyPropertyChanged
     public ICommand SaveParametersCommand { get; }
     public ICommand LoadParametersCommand { get; }
 
+    public ISeries[] Series { get; set; }
+    private ObservableCollection<double> _populationHistory;
+
     public MainViewModel(ISimulationService simulationService)
     {
         _simulationService = simulationService;
+
+        _populationHistory = new ObservableCollection<double>();
+        Series = new ISeries[]
+        {
+            new LineSeries<double>
+            {
+                Values = _populationHistory,
+                Name = "Population",
+                Fill = null,
+                GeometrySize = 8,
+                LineSmoothness = 1
+            }
+        };
+
         NextYearCommand = new RelayCommand(ExecuteNextYear);
         ResetCommand = new RelayCommand(ExecuteReset);
         SaveParametersCommand = new RelayCommand(ExecuteSave);
         LoadParametersCommand = new RelayCommand(ExecuteLoad);
+
+        ExecuteReset();
     }
 
     private void ExecuteNextYear()
     {
         _simulationService.RunYearStep();
         UpdateAllProperties();
+        _populationHistory.Add(_simulationService.PopulationCount);
     }
 
     private void ExecuteReset()
     {
         _simulationService.Reset();
         UpdateAllProperties();
+        _populationHistory.Clear();
+        _populationHistory.Add(_simulationService.PopulationCount); 
     }
 
     private void ExecuteSave()

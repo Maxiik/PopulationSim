@@ -2,6 +2,7 @@
         xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
         xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
         xmlns:local="clr-namespace:PopulationSim.WPF"
+        xmlns:lvc="clr-namespace:LiveChartsCore.SkiaSharpView.WPF;assembly=LiveChartsCore.SkiaSharpView.WPF"
         Title="Population Simulation" Height="600" Width="900" WindowStartupLocation="CenterScreen">
     <Grid Margin="15">
         <Grid.ColumnDefinitions>
@@ -76,9 +77,12 @@
             <Button Content="Run Next Year" Command="{Binding NextYearCommand}" Padding="10" FontWeight="Bold" FontSize="16" Margin="0,20,0,0" Background="LightBlue"/>
 
             <TextBlock Text="Visualization" FontWeight="Bold" FontSize="18" Margin="0,20,0,10"/>
-            <Border Background="Gainsboro" Height="200" CornerRadius="5">
-                <TextBlock Text="Chart will go here later." HorizontalAlignment="Center" VerticalAlignment="Center" FontSize="16" Foreground="DimGray"/>
-            </Border>
+            <lvc:CartesianChart
+                Series="{Binding Series}"
+                Height="250"
+                ZoomMode="X"
+                LegendPosition="Bottom">
+            </lvc:CartesianChart>
         </StackPanel>
     </Grid>
 </Window>

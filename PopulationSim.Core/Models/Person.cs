@@ -2,6 +2,12 @@
 public class Person
 {
     public int Age { get; private set; }
-    public Person(int initialAge) { Age = initialAge; }
+    public Gender PersonGender { get; private set; }
+
+    public Person(int age, Gender gender)
+    {
+        Age = age;
+        PersonGender = gender;
+    }
     public void GetOlder() { Age++; }
 }

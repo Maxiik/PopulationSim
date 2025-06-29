@@ -1,0 +1,51 @@
+{
+  "dataYear": 2023,
+  "country": "Slovakia",
+  "source": "Statistical Office of the Slovak Republic (processed)",
+  "initialPopulation": [
+    { "age": 0, "men": 27725, "women": 26403 },
+    { "age": 1, "men": 28056, "women": 26789 },
+    { "age": 10, "men": 30510, "women": 28981 },
+    { "age": 20, "men": 26115, "women": 24890 },
+    { "age": 30, "men": 39881, "women": 37654 },
+    { "age": 40, "men": 44876, "women": 42781 },
+    { "age": 50, "men": 35612, "women": 34987 },
+    { "age": 60, "men": 28901, "women": 29876 },
+    { "age": 70, "men": 21054, "women": 24561 },
+    { "age": 80, "men": 8021, "women": 12034 },
+    { "age": 90, "men": 850, "women": 1890 }
+  ],
+  "maleMortalityRates": [
+    { "age": 0, "qx": 0.0039 },
+    { "age": 10, "qx": 0.0001 },
+    { "age": 20, "qx": 0.0007 },
+    { "age": 30, "qx": 0.0011 },
+    { "age": 40, "qx": 0.0020 },
+    { "age": 50, "qx": 0.0055 },
+    { "age": 60, "qx": 0.0121 },
+    { "age": 70, "qx": 0.0298 },
+    { "age": 80, "qx": 0.0881 },
+    { "age": 90, "qx": 0.2540 }
+  ],
+  "femaleMortalityRates": [
+    { "age": 0, "qx": 0.0031 },
+    { "age": 10, "qx": 0.0001 },
+    { "age": 20, "qx": 0.0003 },
+    { "age": 30, "qx": 0.0005 },
+    { "age": 40, "qx": 0.0011 },
+    { "age": 50, "qx": 0.0028 },
+    { "age": 60, "qx": 0.0065 },
+    { "age": 70, "qx": 0.0175 },
+    { "age": 80, "qx": 0.0592 },
+    { "age": 90, "qx": 0.2105 }
+  ],
+  "ageSpecificFertilityRates": [
+    { "age": 15, "rate": 0.0009 },
+    { "age": 20, "rate": 0.0185 },
+    { "age": 25, "rate": 0.0651 },
+    { "age": 30, "rate": 0.1102 },
+    { "age": 35, "rate": 0.0754 },
+    { "age": 40, "rate": 0.0153 },
+    { "age": 45, "rate": 0.0011 }
+  ]
+}

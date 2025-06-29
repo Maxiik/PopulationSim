@@ -1,6 +1,7 @@
 using PopulationSim.Core.Interfaces;
 using PopulationSim.Core.Models;
 using System;
+using System.Windows;
 using System.ComponentModel;
 using System.Runtime.CompilerServices;
 using System.Windows.Input;
@@ -18,6 +19,7 @@ namespace PopulationSim.WPF.ViewModels;
 public class MainViewModel : INotifyPropertyChanged
 {
     private readonly ISimulationService _simulationService;
+    private readonly IDataLoader _dataLoader;
 
     public int CurrentYear => _simulationService.CurrentYear;
     public int CurrentPopulation => _simulationService.PopulationCount;
@@ -38,9 +40,10 @@ public class MainViewModel : INotifyPropertyChanged
     public ISeries[] Series { get; set; }
     private ObservableCollection<double> _populationHistory;
 
-    public MainViewModel(ISimulationService simulationService)
+    public MainViewModel(ISimulationService simulationService, IDataLoader dataLoader)
     {
         _simulationService = simulationService;
+        _dataLoader = dataLoader;
 
         _populationHistory = new ObservableCollection<double>();
         Series = new ISeries[]
@@ -94,10 +97,10 @@ public class MainViewModel : INotifyPropertyChanged
         var ofd = new OpenFileDialog() { Filter = "JSON File|*.json", Title = "Load Simulation Parameters" };
         if (ofd.ShowDialog() == true)
         {
-            string jsonString = File.ReadAllText(ofd.FileName);
-            var loadedParams = JsonSerializer.Deserialize<SimulationParameters>(jsonString);
-            if (loadedParams != null)
+            try
             {
+                var loadedParams = _dataLoader.LoadParametersFromFile(ofd.FileName);
+
                 _simulationService.Parameters = loadedParams;
                 // To update UI controls bound to parameters
                 OnPropertyChanged(nameof(InitialPopulation));
@@ -107,6 +110,10 @@ public class MainViewModel : INotifyPropertyChanged
                 OnPropertyChanged(nameof(MeanLifeExpectancy));
 
                 ExecuteReset();
+            }
+            catch (Exception ex)
+            {
+                MessageBox.Show($"Error with loading file:\n{ex.Message}", "Error", MessageBoxButton.OK, MessageBoxImage.Error);
             }
         }
     }

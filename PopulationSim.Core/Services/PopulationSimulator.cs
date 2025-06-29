@@ -4,33 +4,40 @@ using System;
 using System.Collections.Generic;
 using System.Linq;
 
+using System.Collections.Concurrent;
+using System.Threading;
+
 namespace PopulationSim.Core.Services;
 
 public class PopulationSimulator : ISimulationService
 {
-    private List<Person> _population;
-    public SimulationParameters Parameters { get; set; }
+    private List<Person> _population = new();
+    public SimulationParameters Parameters { get; set; } = new();
 
     public int CurrentYear { get; private set; }
     public int LastYearBirths { get; private set; }
     public int LastYearDeaths { get; private set; }
     public int PopulationCount => _population.Count;
 
-    public PopulationSimulator()
-    {
-        Parameters = new SimulationParameters();
-        _population = new List<Person>();
-        Reset();
-    }
+    public PopulationSimulator() { }
 
     public void Reset()
     {
-        _population.Clear();
-        var random = new Random();
-
-        for (int i = 0; i < Parameters.InitialPopulation; i++)
+        // Use of more specific data from file
+        if (Parameters.InitialPopulationList?.Any() == true)
         {
-            _population.Add(new Person(random.Next(0, Parameters.MeanLifeExpectancy)));
+            _population = new List<Person>(Parameters.InitialPopulationList);
+        }
+        else // Random generation of basic data
+        {
+            _population.Clear();
+            var random = new Random();
+            for (int i = 0; i < Parameters.InitialPopulation; i++)
+            {
+                Gender gender = random.Next(0, 2) == 0 ? Gender.Male : Gender.Female;
+                int age = (int)(Math.Pow(random.NextDouble(), 2.5) * Parameters.MeanLifeExpectancy);
+                _population.Add(new Person(age, gender));
+            }
         }
 
         CurrentYear = 0;
@@ -40,56 +47,101 @@ public class PopulationSimulator : ISimulationService
 
     public void RunYearStep()
     {
-        int deathsThisYear = 0;
-        var random = new Random();
-
-        // Aging and Deaths
-        var deceased = new List<Person>();
-
         foreach (var person in _population)
         {
             person.GetOlder();
-            double deathProbability = Parameters.DeathRate + Math.Pow((double)person.Age / Parameters.MeanLifeExpectancy, 4);
-            if (random.NextDouble() < deathProbability || person.Age > 110)
-            {
-                deceased.Add(person);
-            }
         }
 
-        foreach (var person in deceased)
+        var deceasedThisYearBag = new ConcurrentBag<Person>();
+        Parallel.ForEach(_population, person =>
         {
-            _population.Remove(person);
-            deathsThisYear++;
-        }
+            var localRandom = new Random();
+            double deathProbability;
 
-        // Births
-        int potentialParents = _population.Count(p => p.Age >= 18 && p.Age <= 45);
-        int birthsThisYear = (int)(potentialParents * Parameters.BirthRate / 2);
+            // logika pre úmrtnosť
+            if (person.PersonGender == Gender.Male && Parameters.MaleMortalityRates?.Any() == true)
+            {
+                var ageBracket = Parameters.MaleMortalityRates.Keys.Where(k => k <= person.Age).DefaultIfEmpty(0).Max();
+                deathProbability = Parameters.MaleMortalityRates[ageBracket];
+            }
+            else if (person.PersonGender == Gender.Female && Parameters.FemaleMortalityRates?.Any() == true)
+            {
+                var ageBracket = Parameters.FemaleMortalityRates.Keys.Where(k => k <= person.Age).DefaultIfEmpty(0).Max();
+                deathProbability = Parameters.FemaleMortalityRates[ageBracket];
+            }
+            else // Fallback
+            {
+                double ageFactor = Math.Pow((double)person.Age / Parameters.MeanLifeExpectancy, 4);
+                deathProbability = Parameters.DeathRate + ageFactor * (person.PersonGender == Gender.Male ? 1.15 : 1.0);
+            }
 
+            if (localRandom.NextDouble() < deathProbability)
+            {
+                deceasedThisYearBag.Add(person);
+            }
+        });
+
+        var deceasedSet = new HashSet<Person>(deceasedThisYearBag);
+        
+        int birthsThisYear = 0;
+        var fertileWomen = _population.Where(p => p.PersonGender == Gender.Female && !deceasedSet.Contains(p)).ToList();
+
+        Parallel.ForEach(fertileWomen, woman =>
+        {
+            var localRandom = new Random();
+            double birthProbability;
+            
+            // logika pre narodenie nových detí 
+            if (Parameters.AgeSpecificFertilityRates?.Any() == true)
+            {
+                var ageBracket = Parameters.AgeSpecificFertilityRates.Keys.Where(k => k <= woman.Age).DefaultIfEmpty(0).Max();
+                birthProbability = Parameters.AgeSpecificFertilityRates.GetValueOrDefault(ageBracket, 0.0);
+            }
+            else // Fallback
+            {
+                birthProbability = (woman.Age >= 18 && woman.Age <= 45) ? Parameters.BirthRate : 0;
+            }
+
+            if (localRandom.NextDouble() < birthProbability)
+            {
+                Interlocked.Increment(ref birthsThisYear);
+            }
+        });
+
+
+        // odstránenie mŕtvych
+        _population.RemoveAll(p => deceasedSet.Contains(p));
+
+        // pridanie novorodencov
+        var newBorns = new List<Person>(birthsThisYear);
+        var randomForNewborns = new Random();
         for (int i = 0; i < birthsThisYear; i++)
         {
-            _population.Add(new Person(0));
+            Gender gender = randomForNewborns.Next(0, 2) == 0 ? Gender.Male : Gender.Female;
+            newBorns.Add(new Person(0, gender));
         }
+        _population.AddRange(newBorns);
 
-        // Migration
+        // migrácia
         if (Parameters.NetMigration > 0)
         {
             for (int i = 0; i < Parameters.NetMigration; i++)
             {
-                _population.Add(new Person(random.Next(18, 40)));
+                Gender gender = randomForNewborns.Next(0, 2) == 0 ? Gender.Male : Gender.Female;
+                _population.Add(new Person(randomForNewborns.Next(18, 40), gender));
             }
         }
         else
         {
             for (int i = 0; i < Math.Abs(Parameters.NetMigration) && _population.Any(); i++)
             {
-                _population.RemoveAt(random.Next(0, _population.Count));
+                _population.RemoveAt(randomForNewborns.Next(0, _population.Count));
             }
         }
 
-        // Update stats
+        // Aktualizácia štatistík
         CurrentYear++;
         LastYearBirths = birthsThisYear;
-        LastYearDeaths = deathsThisYear;
+        LastYearDeaths = deceasedSet.Count;
     }
 }

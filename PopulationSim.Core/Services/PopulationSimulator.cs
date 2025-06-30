@@ -64,12 +64,12 @@ public class PopulationSimulator : ISimulationService
                 if (person.PersonGender == Gender.Male && Parameters.MaleMortalityRates?.Any() == true)
                 {
                     var ageBracket = Parameters.MaleMortalityRates.Keys.Where(k => k <= person.Age).DefaultIfEmpty(0).Max();
-                    deathProbability = Parameters.MaleMortalityRates[ageBracket];
+                    deathProbability = Parameters.MaleMortalityRates[ageBracket] * Parameters.MortalityModifier;
                 }
                 else if (person.PersonGender == Gender.Female && Parameters.FemaleMortalityRates?.Any() == true)
                 {
                     var ageBracket = Parameters.FemaleMortalityRates.Keys.Where(k => k <= person.Age).DefaultIfEmpty(0).Max();
-                    deathProbability = Parameters.FemaleMortalityRates[ageBracket];
+                    deathProbability = Parameters.FemaleMortalityRates[ageBracket] * Parameters.MortalityModifier;
                 }
                 else // Fallback
                 {
@@ -97,7 +97,7 @@ public class PopulationSimulator : ISimulationService
                 if (Parameters.AgeSpecificFertilityRates?.Any() == true)
                 {
                     var ageBracket = Parameters.AgeSpecificFertilityRates.Keys.Where(k => k <= woman.Age).DefaultIfEmpty(0).Max();
-                    birthProbability = Parameters.AgeSpecificFertilityRates.GetValueOrDefault(ageBracket, 0.0);
+                    birthProbability = Parameters.AgeSpecificFertilityRates.GetValueOrDefault(ageBracket, 0.0) * Parameters.FertilityModifier;
                 }
                 else // Fallback
                 {
@@ -124,10 +124,17 @@ public class PopulationSimulator : ISimulationService
             }
             _population.AddRange(newBorns);
 
-            // migrácia
-            if (Parameters.NetMigration > 0)
+            // migrácia 
+            int netMigration = Parameters.NetMigration;
+            // Ak máme načítané reálne dáta, môžeme použiť aj modifikátor
+            if (Parameters.InitialPopulationList?.Any() == true)
             {
-                for (int i = 0; i < Parameters.NetMigration; i++)
+                netMigration += Parameters.MigrationModifier;
+            }
+
+            if (netMigration > 0)
+            {
+                for (int i = 0; i < netMigration; i++)
                 {
                     Gender gender = randomForNewborns.Next(0, 2) == 0 ? Gender.Male : Gender.Female;
                     _population.Add(new Person(randomForNewborns.Next(18, 40), gender));

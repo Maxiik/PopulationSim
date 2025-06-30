@@ -28,4 +28,8 @@ public class SimulationParameters
     /// Vekovo-špecifické miery plodnosti pre ženy.
     /// </summary>
     public Dictionary<int, double>? AgeSpecificFertilityRates { get; set; }
+
+    public int MigrationModifier { get; set; } = 0;
+    public double FertilityModifier { get; set; } = 1.0;
+    public double MortalityModifier { get; set; } = 1.0;
 }

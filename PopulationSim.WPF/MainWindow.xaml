@@ -22,32 +22,91 @@
         </Grid.ColumnDefinitions>
 
         <StackPanel Grid.Column="0" Margin="0,0,15,0">
-            <TextBlock Text="Parameters" FontWeight="Bold" FontSize="18" Margin="0,0,0,10"/>
+            <Grid>
+                <StackPanel>
+                    <StackPanel.Style>
+                        <Style TargetType="StackPanel">
+                            <Setter Property="Visibility" Value="Visible"/>
+                            <Style.Triggers>
+                                <DataTrigger Binding="{Binding CurrentMode}" Value="RealData">
+                                    <Setter Property="Visibility" Value="Collapsed"/>
+                                </DataTrigger>
+                            </Style.Triggers>
+                        </Style>
+                    </StackPanel.Style>
 
-            <Label Content="Initial Population"/>
-            <TextBox Text="{Binding InitialPopulation, UpdateSourceTrigger=PropertyChanged}"/>
+                    <TextBlock Text="Sandbox Parameters" FontWeight="Bold" FontSize="18" Margin="0,0,0,10"/>
+                    <Label Content="Initial Population"/>
+                    <TextBox Text="{Binding InitialPopulation, UpdateSourceTrigger=PropertyChanged}"/>
+                    <Label Content="Birth Rate (e.g., 0.02 for 2%)" Margin="0,10,0,0"/>
+                    <Slider Value="{Binding BirthRate}" Minimum="0" Maximum="0.1" TickFrequency="0.005"/>
+                    <TextBox Text="{Binding BirthRate, StringFormat={}{0:F4}}" TextAlignment="Center" IsReadOnly="True"/>
+                    <Label Content="Base Death Rate (e.g., 0.01 for 1%)" Margin="0,10,0,0"/>
+                    <Slider Value="{Binding DeathRate}" Minimum="0" Maximum="0.1" TickFrequency="0.005"/>
+                    <TextBox Text="{Binding DeathRate, StringFormat={}{0:F4}}" TextAlignment="Center" IsReadOnly="True"/>
+                    <Label Content="Net Migration per Year" Margin="0,10,0,0"/>
+                    <TextBox Text="{Binding NetMigration, UpdateSourceTrigger=PropertyChanged}"/>
+                    <Label Content="Mean Life Expectancy" Margin="0,10,0,0"/>
+                    <TextBox Text="{Binding MeanLifeExpectancy, UpdateSourceTrigger=PropertyChanged}"/>
+                </StackPanel>
 
-            <Label Content="Birth Rate (0.0 to 1.0)" Margin="0,10,0,0"/>
-            <Slider Minimum="0" Maximum="1.0" Value="{Binding BirthRate}" TickFrequency="0.005" IsSnapToTickEnabled="False"/>
-            <TextBox Text="{Binding BirthRate, StringFormat={}{0:F4}}" TextAlignment="Center" IsReadOnly="True"/>
+                <StackPanel>
+                    <StackPanel.Style>
+                        <Style TargetType="StackPanel">
+                            <Setter Property="Visibility" Value="Collapsed"/>
+                            <Style.Triggers>
+                                <DataTrigger Binding="{Binding CurrentMode}" Value="RealData">
+                                    <Setter Property="Visibility" Value="Visible"/>
+                                </DataTrigger>
+                            </Style.Triggers>
+                        </Style>
+                    </StackPanel.Style>
 
-            <Label Content="Base Death Rate (0.0 to 0.5)" Margin="0,10,0,0"/>
-            <Slider Minimum="0" Maximum="0.5" Value="{Binding DeathRate}" TickFrequency="0.005" IsSnapToTickEnabled="False"/>
-            <TextBox Text="{Binding DeathRate, StringFormat={}{0:F4}}" TextAlignment="Center" IsReadOnly="True"/>
+                    <TextBlock Text="What-If Analysis" FontWeight="Bold" FontSize="18" Margin="0,0,0,10"/>
 
-            <Label Content="Net Migration per Year" Margin="0,10,0,0"/>
-            <TextBox Text="{Binding NetMigration, UpdateSourceTrigger=PropertyChanged}"/>
+                    <Label Content="Annual Migration Change:" 
+                        ToolTip="Value to be added to or subtracted from the real migration data each year." 
+                        Margin="0,10,0,0"/>
+                    <Slider Minimum="-50000" Maximum="50000" Value="{Binding MigrationModifier}" IsSnapToTickEnabled="True" TickFrequency="5000"/>
+                    <TextBox Text="{Binding MigrationModifier, StringFormat={}{0:N0}}" IsReadOnly="True" TextAlignment="Center"/>
 
-            <Label Content="Mean Life Expectancy" Margin="0,10,0,0"/>
-            <TextBox Text="{Binding MeanLifeExpectancy, UpdateSourceTrigger=PropertyChanged}"/>
+                    <Label Content="Fertility Modifier:" 
+                        ToolTip="100% = values from the loaded data. 110% = 10% higher fertility." 
+                        Margin="0,10,0,0"/>
+                    <Slider Minimum="0.5" Maximum="1.5" Value="{Binding FertilityModifier}" SmallChange="0.01" TickFrequency="0.05"/>
+                    <TextBox Text="{Binding FertilityModifier, StringFormat={}{0:P0}}" IsReadOnly="True" TextAlignment="Center"/>
 
+                    <Label Content="Mortality Modifier:" 
+                        ToolTip="100% = values from the loaded data. 90% = 10% lower mortality." 
+                        Margin="0,10,0,0"/>
+                    <Slider Minimum="0.5" Maximum="1.5" Value="{Binding MortalityModifier}" SmallChange="0.01" TickFrequency="0.05"/>
+                    <TextBox Text="{Binding MortalityModifier, StringFormat={}{0:P0}}" IsReadOnly="True" TextAlignment="Center"/>
+
+                    <Separator Margin="0,20"/>
+                    
+                    <Button Content="Switch to Sandbox Mode" 
+                            Command="{Binding SwitchToSandboxModeCommand}" 
+                            Padding="5" 
+                            Margin="0,10,0,0"
+                            Style="{StaticResource BusyAwareButtonStyle}"/>
+                </StackPanel>
+            </Grid>
+            
             <Separator Margin="0,20"/>
-
-            <Button Content="Reset Simulation with Above Parameters" Command="{Binding ResetCommand}" Padding="5" FontWeight="Bold"/>
-
+            <Button Content="Reset Simulation" 
+                    Command="{Binding ResetCommand}" 
+                    Style="{StaticResource BusyAwareButtonStyle}" 
+                    Padding="5" FontWeight="Bold"/>
+            
             <TextBlock Text="File Operations" FontWeight="Bold" FontSize="18" Margin="0,20,0,10"/>
-            <Button Content="Load Parameters..." Command="{Binding LoadParametersCommand}" Padding="5" Margin="0,0,0,5"/>
-            <Button Content="Save Parameters..." Command="{Binding SaveParametersCommand}" Padding="5"/>
+            <Button Content="Load Data File..." 
+                    Command="{Binding LoadParametersCommand}" 
+                    Style="{StaticResource BusyAwareButtonStyle}" 
+                    Padding="5" Margin="0,0,0,5"/>
+            <Button Content="Save Parameters..." 
+                    Command="{Binding SaveParametersCommand}" 
+                    Style="{StaticResource BusyAwareButtonStyle}" 
+                    Padding="5"/>
         </StackPanel>
 
         <StackPanel Grid.Column="1">

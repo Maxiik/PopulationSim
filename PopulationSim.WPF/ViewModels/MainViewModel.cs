@@ -13,6 +13,7 @@ using System.Collections.ObjectModel;
 using LiveChartsCore;
 using LiveChartsCore.SkiaSharpView;
 using LiveChartsCore.SkiaSharpView.Painting;
+using System.Threading.Tasks;
 
 namespace PopulationSim.WPF.ViewModels;
 
@@ -32,13 +33,31 @@ public class MainViewModel : INotifyPropertyChanged
     public int NetMigration { get => _simulationService.Parameters.NetMigration; set { _simulationService.Parameters.NetMigration = value; OnPropertyChanged(); } }
     public int MeanLifeExpectancy { get => _simulationService.Parameters.MeanLifeExpectancy; set { _simulationService.Parameters.MeanLifeExpectancy = value; OnPropertyChanged(); } }
 
-    public ICommand NextYearCommand { get; }
-    public ICommand ResetCommand { get; }
-    public ICommand SaveParametersCommand { get; }
-    public ICommand LoadParametersCommand { get; }
+    public RelayCommand NextYearCommand { get; }
+    public RelayCommand ResetCommand { get; }
+    public RelayCommand SaveParametersCommand { get; }
+    public RelayCommand LoadParametersCommand { get; }
 
     public ISeries[] Series { get; set; }
     private ObservableCollection<double> _populationHistory;
+
+    private bool _isBusy;
+
+    public bool IsBusy
+    {
+        get => _isBusy;
+        set
+        {
+            if (_isBusy == value) return; // Žiadna zmena, nerobíme nič
+            _isBusy = value;
+            OnPropertyChanged(); // Oznámime UI, že sa zmenila hodnota IsBusy
+
+            NextYearCommand.RaiseCanExecuteChanged();
+            ResetCommand.RaiseCanExecuteChanged();
+            SaveParametersCommand.RaiseCanExecuteChanged();
+            LoadParametersCommand.RaiseCanExecuteChanged();
+        }
+    }
 
     public MainViewModel(ISimulationService simulationService, IDataLoader dataLoader)
     {
@@ -58,19 +77,27 @@ public class MainViewModel : INotifyPropertyChanged
             }
         };
 
-        NextYearCommand = new RelayCommand(ExecuteNextYear);
-        ResetCommand = new RelayCommand(ExecuteReset);
-        SaveParametersCommand = new RelayCommand(ExecuteSave);
-        LoadParametersCommand = new RelayCommand(ExecuteLoad);
+        NextYearCommand = new RelayCommand(ExecuteNextYear, () => !IsBusy);
+        ResetCommand = new RelayCommand(ExecuteReset, () => !IsBusy);
+        SaveParametersCommand = new RelayCommand(ExecuteSave, () => !IsBusy);
+        LoadParametersCommand = new RelayCommand(ExecuteLoad, () => !IsBusy);
 
         ExecuteReset();
     }
 
-    private void ExecuteNextYear()
+    private async void ExecuteNextYear()
     {
-        _simulationService.RunYearStep();
-        UpdateAllProperties();
-        _populationHistory.Add(_simulationService.PopulationCount);
+        IsBusy = true;
+        try
+        {
+            await _simulationService.RunYearStepAsync();
+            UpdateAllProperties();
+            _populationHistory.Add(_simulationService.PopulationCount);
+        }
+        finally
+        {
+            IsBusy = false;
+        }
     }
 
     private void ExecuteReset()

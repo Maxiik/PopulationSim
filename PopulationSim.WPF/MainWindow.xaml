@@ -4,6 +4,17 @@
         xmlns:local="clr-namespace:PopulationSim.WPF"
         xmlns:lvc="clr-namespace:LiveChartsCore.SkiaSharpView.WPF;assembly=LiveChartsCore.SkiaSharpView.WPF"
         Title="Population Simulation" Height="600" Width="900" WindowStartupLocation="CenterScreen">
+
+    <Window.Resources>
+        <Style x:Key="BusyAwareButtonStyle" TargetType="Button" BasedOn="{StaticResource {x:Type Button}}">
+            <Style.Triggers>
+                <DataTrigger Binding="{Binding IsBusy}" Value="True">
+                    <Setter Property="IsEnabled" Value="False"/>
+                </DataTrigger>
+            </Style.Triggers>
+        </Style>
+    </Window.Resources>
+
     <Grid Margin="15">
         <Grid.ColumnDefinitions>
             <ColumnDefinition Width="280"/>
@@ -16,12 +27,12 @@
             <Label Content="Initial Population"/>
             <TextBox Text="{Binding InitialPopulation, UpdateSourceTrigger=PropertyChanged}"/>
 
-            <Label Content="Birth Rate (0.0 to 0.1)" Margin="0,10,0,0"/>
-            <Slider Minimum="0" Maximum="0.1" Value="{Binding BirthRate}" TickFrequency="0.005" IsSnapToTickEnabled="False"/>
+            <Label Content="Birth Rate (0.0 to 1.0)" Margin="0,10,0,0"/>
+            <Slider Minimum="0" Maximum="1.0" Value="{Binding BirthRate}" TickFrequency="0.005" IsSnapToTickEnabled="False"/>
             <TextBox Text="{Binding BirthRate, StringFormat={}{0:F4}}" TextAlignment="Center" IsReadOnly="True"/>
 
-            <Label Content="Base Death Rate (0.0 to 0.1)" Margin="0,10,0,0"/>
-            <Slider Minimum="0" Maximum="0.1" Value="{Binding DeathRate}" TickFrequency="0.005" IsSnapToTickEnabled="False"/>
+            <Label Content="Base Death Rate (0.0 to 0.5)" Margin="0,10,0,0"/>
+            <Slider Minimum="0" Maximum="0.5" Value="{Binding DeathRate}" TickFrequency="0.005" IsSnapToTickEnabled="False"/>
             <TextBox Text="{Binding DeathRate, StringFormat={}{0:F4}}" TextAlignment="Center" IsReadOnly="True"/>
 
             <Label Content="Net Migration per Year" Margin="0,10,0,0"/>
@@ -84,5 +95,46 @@
                 LegendPosition="Bottom">
             </lvc:CartesianChart>
         </StackPanel>
+
+        <Grid>
+            <Grid.Style>
+                <Style TargetType="Grid">
+                    <Setter Property="Visibility" Value="Collapsed"/>
+                    <Style.Triggers>
+                        <DataTrigger Binding="{Binding IsBusy}" Value="True">
+                            <Setter Property="Visibility" Value="Visible"/>
+                        </DataTrigger>
+                    </Style.Triggers>
+                </Style>
+            </Grid.Style>
+
+            <Border Width="270"
+                    Height="150"
+                    Background="#2D2D2D"
+                    CornerRadius="10"
+                    HorizontalAlignment="Left" 
+                    VerticalAlignment="Center"
+                    Margin="0,0,0,0">
+                
+                <StackPanel VerticalAlignment="Center" HorizontalAlignment="Center">
+                    <Border Width="40" Height="50" CornerRadius="25" BorderThickness="5" BorderBrush="White" RenderTransformOrigin="0.5,0.5">
+                        <Border.RenderTransform>
+                            <RotateTransform Angle="0" />
+                        </Border.RenderTransform>
+                        <Border.Triggers>
+                            <EventTrigger RoutedEvent="Loaded">
+                                <BeginStoryboard>
+                                    <Storyboard>
+                                        <DoubleAnimation Storyboard.TargetProperty="(UIElement.RenderTransform).(RotateTransform.Angle)"
+                                                            From="0" To="360" Duration="0:0:1" RepeatBehavior="Forever" />
+                                    </Storyboard>
+                                </BeginStoryboard>
+                            </EventTrigger>
+                        </Border.Triggers>
+                    </Border>
+                    <TextBlock Text="Updating. . ." Foreground="White" FontSize="16" Margin="0,15,0,0"/>
+                </StackPanel>
+            </Border>
+        </Grid>
     </Grid>
 </Window>

@@ -6,24 +6,24 @@ namespace PopulationSim.Tests;
 public class SimulatorTests
 {
     [TestMethod]
-    public void RunYearStep_IncrementsYearByOne()
+    public async Task RunYearStep_IncrementsYearByOne()
     {
         // Arrange
         var simulator = new PopulationSimulator();
         var initialYear = simulator.CurrentYear;
 
         // Act
-        simulator.RunYearStep();
+        await simulator.RunYearStepAsync();
 
         // Assert
         Assert.AreEqual(initialYear + 1, simulator.CurrentYear);
     }
 
     [TestMethod]
-    public void Reset_ResetsYearToZero()
+    public async Task Reset_ResetsYearToZero()
     {
         var simulator = new PopulationSimulator();
-        simulator.RunYearStep(); // Make the year non-zero
+        simulator.RunYearStepAsync(); // Make the year non-zero
 
         simulator.Reset();
 

@@ -1,11 +1,12 @@
 using PopulationSim.Core.Models;
 using System.Collections.Generic;
+using System.Threading.Tasks;
 
 namespace PopulationSim.Core.Interfaces;
 
 public interface ISimulationService
 {
-    void RunYearStep();
+    Task RunYearStepAsync();
     void Reset();
     int CurrentYear { get; }
     int LastYearBirths { get; }

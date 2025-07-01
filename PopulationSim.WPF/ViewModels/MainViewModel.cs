@@ -11,6 +11,7 @@ using Microsoft.Win32;
 using System.Collections.ObjectModel;
 using LiveChartsCore;
 using LiveChartsCore.SkiaSharpView;
+using LiveChartsCore.SkiaSharpView.Painting;
 using System.Threading.Tasks;
 
 namespace PopulationSim.WPF.ViewModels;
@@ -50,6 +51,21 @@ public class MainViewModel : INotifyPropertyChanged
     public ICommand LoadParametersCommand { get; }
     public ICommand SwitchToSandboxModeCommand { get; }
     public ISeries[] Series { get; set; }
+
+    public ISeries[] AgeDistributionSeries { get; set; }
+
+    private ChartType _selectedChartType = ChartType.PopulationOverTime;
+    public ChartType SelectedChartType
+    {
+        get => _selectedChartType;
+        private set { _selectedChartType = value; OnPropertyChanged(); }
+    }
+
+    public ICommand SelectPopulationChartCommand { get; }
+
+    public ICommand SelectAgeDistributionChartCommand { get; }
+
+    public Axis[] XAxes { get; set; } = { new Axis() };
     private ObservableCollection<double> _populationHistory;
 
     public MainViewModel(ISimulationService simulationService, IDataLoader dataLoader)
@@ -58,7 +74,20 @@ public class MainViewModel : INotifyPropertyChanged
         _dataLoader = dataLoader;
 
         _populationHistory = new ObservableCollection<double>();
-        Series = new ISeries[] { new LineSeries<double> { Values = _populationHistory, Name = "Population", Fill = null, GeometrySize = 4, LineSmoothness = 0.5 } };
+        Series = new ISeries[]
+        {
+            new LineSeries<double> { Values = _populationHistory, Name = "Population", Fill = null, GeometrySize = 4, LineSmoothness = 0.5 }
+        };
+
+        var ageSeries = new ColumnSeries<int>
+        {
+            Name = "People"
+        };
+
+        AgeDistributionSeries = new ISeries[] { ageSeries };
+
+        SelectPopulationChartCommand = new RelayCommand(() => SelectedChartType = ChartType.PopulationOverTime, () => !IsBusy);
+        SelectAgeDistributionChartCommand = new RelayCommand(() => SelectedChartType = ChartType.AgeDistribution, () => !IsBusy);
 
         NextYearCommand = new AsyncRelayCommand(ExecuteNextYear, () => !IsBusy);
         LoadParametersCommand = new AsyncRelayCommand(ExecuteLoad, () => !IsBusy);
@@ -69,14 +98,67 @@ public class MainViewModel : INotifyPropertyChanged
         ExecuteReset();
     }
 
+    private void UpdateAgeDistributionChart()
+    {
+        // 1. Získame si AKTUÁLNY zoznam populácie zo simulačnej služby
+        var currentPopulation = _simulationService.GetCurrentPopulation().ToList();
+
+        // Bezpečnostná kontrola, ak je populácia prázdna
+        if (!currentPopulation.Any())
+        {
+            // Vyčistíme graf, ak nie sú dáta
+            if (AgeDistributionSeries.FirstOrDefault() is ColumnSeries<int> series)
+            {
+                series.Values = new int[0];
+            }
+            return;
+        }
+
+        // 2. Pripravíme si vekové kategórie
+        const int bracketSize = 10;
+        const int maxAge = 110; // Zvýšime pre istotu, ak by ľudia žili dlhšie
+        var bracketCount = (int)Math.Ceiling((double)maxAge / bracketSize);
+        var labels = new string[bracketCount];
+        var populationByBracket = new int[bracketCount];
+
+        for (int i = 0; i < bracketCount; i++)
+        {
+            labels[i] = $"{i * bracketSize}-{(i * bracketSize) + bracketSize - 1}";
+        }
+
+        // 3. Prejdeme aktuálnu populáciu a spočítame ľudí
+        foreach (var person in currentPopulation)
+        {
+            int bracketIndex = person.Age / bracketSize;
+            if (bracketIndex >= 0 && bracketIndex < bracketCount)
+            {
+                populationByBracket[bracketIndex]++;
+            }
+        }
+
+        // 4. Aktualizujeme dáta a popisky v grafe
+        if (AgeDistributionSeries.FirstOrDefault() is ColumnSeries<int> colSeries)
+        {
+            colSeries.Values = populationByBracket;
+        }
+        if (XAxes.FirstOrDefault() is Axis xAxis)
+        {
+            xAxis.Labels = labels;
+        }
+        OnPropertyChanged(nameof(XAxes)); // Notifikujeme UI
+    }
+
     private async Task ExecuteNextYear()
     {
         IsBusy = true;
-        try {
+        try
+        {
             await _simulationService.RunYearStepAsync();
             UpdateAllProperties();
             _populationHistory.Add(_simulationService.PopulationCount);
-        } finally { IsBusy = false; }
+            UpdateAgeDistributionChart();
+        }
+        finally { IsBusy = false; }
     }
 
     private async Task ExecuteLoad()
@@ -111,7 +193,8 @@ public class MainViewModel : INotifyPropertyChanged
         _simulationService.Reset();
         UpdateAllProperties();
         _populationHistory.Clear();
-        if(_simulationService.PopulationCount > 0) _populationHistory.Add(_simulationService.PopulationCount);
+        if (_simulationService.PopulationCount > 0) _populationHistory.Add(_simulationService.PopulationCount);
+        UpdateAgeDistributionChart();
     }
 
     private void ExecuteSave()

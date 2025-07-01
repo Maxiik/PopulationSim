@@ -45,4 +45,6 @@ public interface ISimulationService
     /// Current set of parameters that the simulator is working with.
     /// </summary>
     SimulationParameters Parameters { get; set; }
+
+    IEnumerable<Person> GetCurrentPopulation();
 }

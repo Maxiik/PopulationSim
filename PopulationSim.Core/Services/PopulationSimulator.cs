@@ -56,7 +56,7 @@ public class PopulationSimulator : ISimulationService
                 _population.Add(new Person(age, gender));
             }
         }
-        
+
         // Resets parameters for UI.
         CurrentYear = 0;
         LastYearBirths = 0;
@@ -111,10 +111,10 @@ public class PopulationSimulator : ISimulationService
 
                     // Calculation of Gompertz component - exponentional risk growth with aging.
                     double gompertzTerm = a * Math.Exp(b * person.Age);
-                    
+
                     // We will increase the overall risk for men to simulate demographic reality.
                     double genderFactor = (person.PersonGender == Gender.Male ? 1.15 : 1.0);
-                    
+
                     // The total probability is the sum of the components (Gompertz + Makeham), 
                     // adjusted for the DeathRate from UI and gender.
                     deathProbability = (gompertzTerm + c + Parameters.DeathRate) * genderFactor;
@@ -222,5 +222,10 @@ public class PopulationSimulator : ISimulationService
             LastYearBirths = birthsThisYear;
             LastYearDeaths = deceasedSet.Count;
         });
+    }
+    
+    public IEnumerable<Person> GetCurrentPopulation()
+    {
+        return new List<Person>(_population);
     }
 }

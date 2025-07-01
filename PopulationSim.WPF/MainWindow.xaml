@@ -147,12 +147,46 @@
             <Button Content="Run Next Year" Command="{Binding NextYearCommand}" Padding="10" FontWeight="Bold" FontSize="16" Margin="0,20,0,0" Background="LightBlue"/>
 
             <TextBlock Text="Visualization" FontWeight="Bold" FontSize="18" Margin="0,20,0,10"/>
-            <lvc:CartesianChart
-                Series="{Binding Series}"
-                Height="250"
-                ZoomMode="X"
-                LegendPosition="Bottom">
-            </lvc:CartesianChart>
+
+            <StackPanel Orientation="Horizontal" Margin="0,0,0,10">
+                <Button Content="Population Over Time" 
+                        Command="{Binding SelectPopulationChartCommand}" 
+                        Padding="5" Margin="0,0,5,0" 
+                        Style="{StaticResource BusyAwareButtonStyle}"/>
+                <Button Content="Age Distribution" 
+                        Command="{Binding SelectAgeDistributionChartCommand}" 
+                        Padding="5" 
+                        Style="{StaticResource BusyAwareButtonStyle}"/>
+            </StackPanel>
+
+            <Grid Height="250">
+
+                <lvc:CartesianChart Series="{Binding Series}" ZoomMode="X" LegendPosition="Bottom">
+                    <lvc:CartesianChart.Style>
+                        <Style TargetType="lvc:CartesianChart">
+                            <Setter Property="Visibility" Value="Visible"/>
+                            <Style.Triggers>
+                                <DataTrigger Binding="{Binding SelectedChartType}" Value="AgeDistribution">
+                                    <Setter Property="Visibility" Value="Collapsed"/>
+                                </DataTrigger>
+                            </Style.Triggers>
+                        </Style>
+                    </lvc:CartesianChart.Style>
+                </lvc:CartesianChart>
+
+                <lvc:CartesianChart Series="{Binding AgeDistributionSeries}" XAxes="{Binding XAxes}" ZoomMode="X" LegendPosition="Bottom">
+                    <lvc:CartesianChart.Style>
+                        <Style TargetType="lvc:CartesianChart">
+                            <Setter Property="Visibility" Value="Collapsed"/>
+                            <Style.Triggers>
+                                <DataTrigger Binding="{Binding SelectedChartType}" Value="AgeDistribution">
+                                    <Setter Property="Visibility" Value="Visible"/>
+                                </DataTrigger>
+                            </Style.Triggers>
+                        </Style>
+                    </lvc:CartesianChart.Style>
+                </lvc:CartesianChart>
+            </Grid>
         </StackPanel>
 
         <Grid>

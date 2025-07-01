@@ -3,6 +3,10 @@ using System.Text.Json.Serialization;
 
 namespace PopulationSim.Core.DTOs;
 
+/// <summary>
+/// Represents root structure of JSON file with demographic data.
+/// Properties are mapped on keys in JSON by attributes [JsonPropertyName]
+/// </summary>
 public class PopulationDataFile
 {
     [JsonPropertyName("initialPopulation")]

@@ -38,11 +38,11 @@
                     <TextBlock Text="Sandbox Parameters" FontWeight="Bold" FontSize="18" Margin="0,0,0,10"/>
                     <Label Content="Initial Population"/>
                     <TextBox Text="{Binding InitialPopulation, UpdateSourceTrigger=PropertyChanged}"/>
-                    <Label Content="Birth Rate (e.g., 0.02 for 2%)" Margin="0,10,0,0"/>
-                    <Slider Value="{Binding BirthRate}" Minimum="0" Maximum="0.1" TickFrequency="0.005"/>
+                    <Label Content="Birth Rate" Margin="0,10,0,0"/>
+                    <Slider Value="{Binding BirthRate}" Minimum="0.01" Maximum="0.3" TickFrequency="0.001"/>
                     <TextBox Text="{Binding BirthRate, StringFormat={}{0:F4}}" TextAlignment="Center" IsReadOnly="True"/>
-                    <Label Content="Base Death Rate (e.g., 0.01 for 1%)" Margin="0,10,0,0"/>
-                    <Slider Value="{Binding DeathRate}" Minimum="0" Maximum="0.1" TickFrequency="0.005"/>
+                    <Label Content="Base Death Rate" Margin="0,10,0,0"/>
+                    <Slider Value="{Binding DeathRate}" Minimum="0" Maximum="0.01" TickFrequency="0.005"/>
                     <TextBox Text="{Binding DeathRate, StringFormat={}{0:F4}}" TextAlignment="Center" IsReadOnly="True"/>
                     <Label Content="Net Migration per Year" Margin="0,10,0,0"/>
                     <TextBox Text="{Binding NetMigration, UpdateSourceTrigger=PropertyChanged}"/>

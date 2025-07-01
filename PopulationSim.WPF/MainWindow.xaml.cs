@@ -1,5 +1,4 @@
-﻿// PopulationSim.WPF/MainWindow.xaml.cs
-using PopulationSim.WPF.ViewModels;
+﻿using PopulationSim.WPF.ViewModels;
 using System.Windows;
 
 namespace PopulationSim.WPF;

@@ -16,18 +16,26 @@ using System.Threading.Tasks;
 
 namespace PopulationSim.WPF.ViewModels;
 
+/// <summary>
+/// Main ViewModel for the application. Acts as the controller 
+/// between the the UI and the the Core logic.
+/// Implements INotifyPropertyChanged to support WPF's Data Binding system.
+/// </summary>
 public class MainViewModel : INotifyPropertyChanged
 {
+    // Private fields for services that are injected via Dependency Injection.
     private readonly ISimulationService _simulationService;
     private readonly IDataLoader _dataLoader;
 
-    // --- Vlastnosti pre zobrazenie dát ---
+    #region Public Properties for UI Binding
+
+    // --- Properties for Data Display ---
     public int CurrentYear => _simulationService.CurrentYear;
     public int CurrentPopulation => _simulationService.PopulationCount;
     public int Births => _simulationService.LastYearBirths;
     public int Deaths => _simulationService.LastYearDeaths;
 
-    // --- Vlastnosti pre Sandbox a "What-If" panely ---
+    // --- Properties for Control Panels (Sandbox and RealData) ---
     public int InitialPopulation { get => _simulationService.Parameters.InitialPopulation; set { _simulationService.Parameters.InitialPopulation = value; OnPropertyChanged(); } }
     public double BirthRate { get => _simulationService.Parameters.BirthRate; set { _simulationService.Parameters.BirthRate = value; OnPropertyChanged(); } }
     public double DeathRate { get => _simulationService.Parameters.DeathRate; set { _simulationService.Parameters.DeathRate = value; OnPropertyChanged(); } }
@@ -37,14 +45,23 @@ public class MainViewModel : INotifyPropertyChanged
     public double FertilityModifier { get => _simulationService.Parameters.FertilityModifier; set { _simulationService.Parameters.FertilityModifier = value; OnPropertyChanged(); } }
     public double MortalityModifier { get => _simulationService.Parameters.MortalityModifier; set { _simulationService.Parameters.MortalityModifier = value; OnPropertyChanged(); } }
 
-    // --- Vlastnosť pre riadenie stavu UI ---
+    // --- Properties for UI State Management ---
     private SimulationMode _currentMode = SimulationMode.Sandbox;
+
+    /// <summary>
+    /// Tracks the current simulation mode and controls panel visibility in the UI via DataTriggers.
+    /// </summary>
     public SimulationMode CurrentMode { get => _currentMode; private set { if (_currentMode == value) return; _currentMode = value; OnPropertyChanged(); } }
 
     private bool _isBusy;
+
+    /// <summary>
+    /// Indicates if the application is performing a long-running operation (loading or simulating).
+    /// Used to disable UI controls via DataTriggers and the command's CanExecute predicate.
+    /// </summary>
     public bool IsBusy { get => _isBusy; set { if (_isBusy == value) return; _isBusy = value; OnPropertyChanged(); CommandManager.InvalidateRequerySuggested(); } }
 
-    // --- Príkazy a dáta pre graf ---
+    // --- Commands and Data for Charts ---
     public ICommand NextYearCommand { get; }
     public ICommand ResetCommand { get; }
     public ICommand SaveParametersCommand { get; }
@@ -68,11 +85,18 @@ public class MainViewModel : INotifyPropertyChanged
     public Axis[] XAxes { get; set; } = { new Axis() };
     private ObservableCollection<double> _populationHistory;
 
+    #endregion
+
+    /// <summary>
+    /// Constructor for the MainViewModel. It receives its dependencies
+    /// via Constructor Injection from the DI container configured in App.xaml.cs.
+    /// </summary>
     public MainViewModel(ISimulationService simulationService, IDataLoader dataLoader)
     {
         _simulationService = simulationService;
         _dataLoader = dataLoader;
 
+        // Initialize data collections for the charts
         _populationHistory = new ObservableCollection<double>();
         Series = new ISeries[]
         {
@@ -83,9 +107,9 @@ public class MainViewModel : INotifyPropertyChanged
         {
             Name = "People"
         };
-
         AgeDistributionSeries = new ISeries[] { ageSeries };
 
+        // Initialize commands, linking them to their execution methods and CanExecute logic
         SelectPopulationChartCommand = new RelayCommand(() => SelectedChartType = ChartType.PopulationOverTime, () => !IsBusy);
         SelectAgeDistributionChartCommand = new RelayCommand(() => SelectedChartType = ChartType.AgeDistribution, () => !IsBusy);
 
@@ -95,108 +119,92 @@ public class MainViewModel : INotifyPropertyChanged
         SaveParametersCommand = new RelayCommand(ExecuteSave, () => !IsBusy);
         SwitchToSandboxModeCommand = new RelayCommand(ExecuteSwitchToSandbox, () => !IsBusy);
 
+        // Set the initial state of the simulation
         ExecuteReset();
     }
 
-    private void UpdateAgeDistributionChart()
-    {
-        // 1. Získame si AKTUÁLNY zoznam populácie zo simulačnej služby
-        var currentPopulation = _simulationService.GetCurrentPopulation().ToList();
+    #region Command Execution Methods
 
-        // Bezpečnostná kontrola, ak je populácia prázdna
-        if (!currentPopulation.Any())
-        {
-            // Vyčistíme graf, ak nie sú dáta
-            if (AgeDistributionSeries.FirstOrDefault() is ColumnSeries<int> series)
-            {
-                series.Values = new int[0];
-            }
-            return;
-        }
-
-        // 2. Pripravíme si vekové kategórie
-        const int bracketSize = 10;
-        const int maxAge = 110; // Zvýšime pre istotu, ak by ľudia žili dlhšie
-        var bracketCount = (int)Math.Ceiling((double)maxAge / bracketSize);
-        var labels = new string[bracketCount];
-        var populationByBracket = new int[bracketCount];
-
-        for (int i = 0; i < bracketCount; i++)
-        {
-            labels[i] = $"{i * bracketSize}-{(i * bracketSize) + bracketSize - 1}";
-        }
-
-        // 3. Prejdeme aktuálnu populáciu a spočítame ľudí
-        foreach (var person in currentPopulation)
-        {
-            int bracketIndex = person.Age / bracketSize;
-            if (bracketIndex >= 0 && bracketIndex < bracketCount)
-            {
-                populationByBracket[bracketIndex]++;
-            }
-        }
-
-        // 4. Aktualizujeme dáta a popisky v grafe
-        if (AgeDistributionSeries.FirstOrDefault() is ColumnSeries<int> colSeries)
-        {
-            colSeries.Values = populationByBracket;
-        }
-        if (XAxes.FirstOrDefault() is Axis xAxis)
-        {
-            xAxis.Labels = labels;
-        }
-        OnPropertyChanged(nameof(XAxes)); // Notifikujeme UI
-    }
-
+    /// <summary>
+    /// Asynchronously executes one step of the simulation.
+    /// </summary>
     private async Task ExecuteNextYear()
     {
-        IsBusy = true;
+        IsBusy = true; // Block the UI
         try
         {
+            // Await the long-running simulation task without freezing the UI
             await _simulationService.RunYearStepAsync();
+
+            // Once complete, update all UI properties and charts
             UpdateAllProperties();
             _populationHistory.Add(_simulationService.PopulationCount);
             UpdateAgeDistributionChart();
         }
-        finally { IsBusy = false; }
+        finally { IsBusy = false; } // Always unblock the UI
     }
 
+    /// <summary>
+    /// Synchronously starts the process of loading, parsing, and setting up real data from a file.
+    /// </summary>
     private async Task ExecuteLoad()
     {
         var ofd = new OpenFileDialog() { Filter = "JSON Data File|*.json", Title = "Load file" };
         if (ofd.ShowDialog() != true) return;
 
         IsBusy = true;
-        try {
+        try
+        {
             var loadedParams = _dataLoader.LoadParametersFromFile(ofd.FileName);
+
+            // Pass the complete, complex parameter object to the simulation service
             _simulationService.Parameters = loadedParams;
+
+            // Update the UI controls to show the new average/summary values
             RefreshParametersOnUI();
+
+            // Reset the simulation with the new real data
             ExecuteReset();
+
+            // Switch the UI to the "RealData" panel
             CurrentMode = SimulationMode.RealData;
         }
-        catch (Exception ex) {
+        catch (Exception ex)
+        {
             MessageBox.Show($"Error with handling file data:\n{ex.Message}", "Error", MessageBoxButton.OK, MessageBoxImage.Error);
         }
         finally { IsBusy = false; }
     }
-    
+
+    /// <summary>
+    /// Switches the application back to the simple Sandbox mode.
+    /// </summary>
     private void ExecuteSwitchToSandbox()
     {
+        // Create a new, clean set of default parameters
         _simulationService.Parameters = new SimulationParameters();
         RefreshParametersOnUI();
         ExecuteReset();
-        CurrentMode = SimulationMode.Sandbox; // PREPNEME REŽIM SPÄŤ
+        CurrentMode = SimulationMode.Sandbox;
     }
 
+    /// <summary>
+    /// Resets the simulation using the current parameters and refreshes all charts.
+    /// </summary>
     private void ExecuteReset()
     {
         _simulationService.Reset();
         UpdateAllProperties();
+
+        // Reset chart data
         _populationHistory.Clear();
         if (_simulationService.PopulationCount > 0) _populationHistory.Add(_simulationService.PopulationCount);
         UpdateAgeDistributionChart();
     }
 
+    /// <summary>
+    /// Saves the current set of simulation parameters to a JSON file.
+    /// </summary>
     private void ExecuteSave()
     {
         var sfd = new SaveFileDialog() { Filter = "JSON File|*.json", Title = "Save Simulation Parameters", FileName = $"params_{DateTime.Now:ddMMyyyyHHmmss}.json" };
@@ -208,6 +216,63 @@ public class MainViewModel : INotifyPropertyChanged
         }
     }
 
+    #endregion
+
+    #region Helper Methods
+
+    /// <summary>
+    /// Calculates the current age structure of the population and updates the data for the column chart.
+    /// </summary>
+    private void UpdateAgeDistributionChart()
+    {
+        // Get a copy of the current population list from the simulation service
+        var currentPopulation = _simulationService.GetCurrentPopulation().ToList();
+
+        if (!currentPopulation.Any())
+        {
+            if (AgeDistributionSeries.FirstOrDefault() is ColumnSeries<int> series)
+            {
+                series.Values = new int[0];
+            }
+            return;
+        }
+
+        // Logic to group population into 10-year age brackets
+        const int bracketSize = 10;
+        const int maxAge = 110;
+        var bracketCount = (int)Math.Ceiling((double)maxAge / bracketSize);
+        var labels = new string[bracketCount];
+        var populationByBracket = new int[bracketCount];
+
+        for (int i = 0; i < bracketCount; i++)
+        {
+            labels[i] = $"{i * bracketSize}-{(i * bracketSize) + bracketSize - 1}";
+        }
+
+        foreach (var person in currentPopulation)
+        {
+            int bracketIndex = person.Age / bracketSize;
+            if (bracketIndex >= 0 && bracketIndex < bracketCount)
+            {
+                populationByBracket[bracketIndex]++;
+            }
+        }
+
+        // Update the chart series and axis labels
+        if (AgeDistributionSeries.FirstOrDefault() is ColumnSeries<int> colSeries)
+        {
+            colSeries.Values = populationByBracket;
+        }
+        if (XAxes.FirstOrDefault() is Axis xAxis)
+        {
+            xAxis.Labels = labels;
+        }
+        OnPropertyChanged(nameof(XAxes)); // Notifikujeme UI
+    }
+
+    /// <summary>
+    /// Notifies the UI to refresh all parameter-bound controls after loading new data.
+    /// </summary>
     private void RefreshParametersOnUI()
     {
         OnPropertyChanged(nameof(InitialPopulation));
@@ -220,6 +285,9 @@ public class MainViewModel : INotifyPropertyChanged
         OnPropertyChanged(nameof(MortalityModifier));
     }
 
+    /// <summary>
+    /// Notifies the UI to refresh all simulation state displays (year, total population, etc.).
+    /// </summary>
     private void UpdateAllProperties()
     {
         OnPropertyChanged(nameof(CurrentYear));
@@ -228,6 +296,12 @@ public class MainViewModel : INotifyPropertyChanged
         OnPropertyChanged(nameof(Deaths));
     }
 
+    #endregion
+
+    #region INotifyPropertyChanged Implementation
+
     public event PropertyChangedEventHandler? PropertyChanged;
     protected void OnPropertyChanged([CallerMemberName] string? name = null) => PropertyChanged?.Invoke(this, new PropertyChangedEventArgs(name));
+
+    #endregion
 }

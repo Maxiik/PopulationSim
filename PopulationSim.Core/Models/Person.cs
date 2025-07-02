@@ -1,7 +1,7 @@
 ﻿namespace PopulationSim.Core.Models;
 
 /// <summary>
-/// Simple POCO object, that represents person in a population
+/// Simple POCO object, that represents person in a population.
 /// Each person has age and gender.
 /// </summary>
 public class Person
@@ -14,5 +14,9 @@ public class Person
         Age = age;
         PersonGender = gender;
     }
+
+    /// <summary>
+    /// Increments age by one. 
+    /// </summary>
     public void GetOlder() { Age++; }
 }

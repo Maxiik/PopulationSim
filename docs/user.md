@@ -68,22 +68,6 @@ Kliknutím na tlačidlo **"Save Parameters..."** môžete kedykoľvek uložiť a
 
 Aplikácia očakáva vstupný súbor vo formáte **JSON**. Nižšie je ukážka plne funkčného súboru `demografia_slovensko_full_2023.json`, ktorý môžete použiť na testovanie "Režimu Reálnych Dát".
 
-### Príklad 1: Analýza Vekovej Štruktúry Slovenska
-
-1.  Spustite aplikáciu.
-2.  Kliknite na **Load Data File...** a načítajte súbor `demografia_slovensko_full_2023.json` (kód je nižšie).
-3.  Po načítaní sa ľavý panel prepne na "What-If Analysis".
-4.  V sekcii vizualizácie kliknite na tlačidlo **Age Distribution**.
-5.  Zobrazí sa Vám veková pyramída Slovenska pre rok 2023.
-6.  Klikajte na **Run Next Year** a sledujte, ako sa veková pyramída v čase mení.
-
-### Príklad 2: Scenár Zvýšenej Migrácie
-
-1.  Načítajte reálne dáta zo súboru `demografia_slovensko_full_2023.json`.
-2.  V paneli "What-If Analysis" nastavte posuvník **Annual Migration Change** na hodnotu `+20,000`.
-3.  Spustite simuláciu na 20 rokov dopredu.
-4.  Sledujte v grafe "Population Over Time", ako sa zmenil trend vývoja populácie oproti pôvodnému stavu.
-
 ### Vzorový Dátový Súbor (`demografia_slovensko_full_2023.json`)
 
 ```json

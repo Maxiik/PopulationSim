@@ -6,7 +6,7 @@ Táto dokumentácia vysvetľuje hlavné koncepty, architektúru a štruktúru pr
 
 Aplikácia je navrhnutá s využitím viacvrstvovej architektúry pre zaistenie oddelenia zodpovedností (Separation of Concerns). Hlavným dizajnovým vzorom prezentačnej vrstvy je Model-View-ViewModel (MVVM). Závislosti medzi komponentmi sú spravované pomocou Dependency Injection (DI) kontajnera.
 
-- **PopulationSim.Core**: Doménová vrstva vo forme .NET Class Library. Obsahuje všetku biznis logiku, dátové modely a výpočtové služby, je úplne nezávislá od UI.
+- **PopulationSim.Core**: Doménová vrstva vo forme .NET Class Library. Obsahuje všetku logiku, dátové modely a výpočtové služby, je úplne nezávislá od UI.
 - **PopulationSim.WPF**: Prezentačná vrstva (WPF Aplikácia), ktorá komunikuje s Core vrstvou výlučne cez definované Interfaces.
 - **PopulationSim.Tests**: Vrstva pre unit testy.
 

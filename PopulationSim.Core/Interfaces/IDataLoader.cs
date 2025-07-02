@@ -14,4 +14,5 @@ public interface IDataLoader
     /// <param name="filePath">Path to data file. (eg. JSON)</param>
     /// <returns>Fully configured SimulationParameters object.</returns>
     SimulationParameters LoadParametersFromFile(string filePath);
+    Task<SimulationParameters> LoadParametersFromFileAsync(string filePath);
 }

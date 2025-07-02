@@ -23,7 +23,7 @@ public class SimulatorTests
     public async Task Reset_ResetsYearToZero()
     {
         var simulator = new PopulationSimulator();
-        simulator.RunYearStepAsync(); // Make the year non-zero
+        await simulator.RunYearStepAsync(); // Make the year non-zero
 
         simulator.Reset();
 

@@ -10,11 +10,11 @@ namespace PopulationSim.Core.DTOs;
 public class PopulationDataFile
 {
     [JsonPropertyName("initialPopulation")]
-    public List<AgePyramidEntry> InitialPopulation { get; set; }
+    public List<AgePyramidEntry>? InitialPopulation { get; set; }
     [JsonPropertyName("maleMortalityRates")]
-    public List<MortalityRateEntry> MaleMortalityRates { get; set; }
+    public List<MortalityRateEntry>? MaleMortalityRates { get; set; }
     [JsonPropertyName("femaleMortalityRates")]
-    public List<MortalityRateEntry> FemaleMortalityRates { get; set; }
+    public List<MortalityRateEntry>? FemaleMortalityRates { get; set; }
     [JsonPropertyName("ageSpecificFertilityRates")]
-    public List<FertilityRateEntry> AgeSpecificFertilityRates { get; set; }
+    public List<FertilityRateEntry>? AgeSpecificFertilityRates { get; set; }
 }

@@ -23,6 +23,9 @@ public class PopulationSimulator : ISimulationService
     public int LastYearDeaths { get; private set; }
     public int PopulationCount => _population.Count;
 
+    private static readonly ThreadLocal<Random> _random = new(() => new Random(Interlocked.Increment(ref _seed)));
+    private static int _seed = Environment.TickCount;
+
     // Constructor
     public PopulationSimulator() { }
 
@@ -36,6 +39,11 @@ public class PopulationSimulator : ISimulationService
         // If yes, then it uses InitialPopulationList.
         if (Parameters.InitialPopulationList?.Any() == true)
         {
+            foreach (var person in Parameters.InitialPopulationList)
+            {
+                person.ResetAge();
+            }
+
             _population = new List<Person>(Parameters.InitialPopulationList);
         }
         // If not, it randomly generates population for SANDBOX mode based on InitialPopulation.
@@ -86,17 +94,17 @@ public class PopulationSimulator : ISimulationService
             // Parallel.ForEach divides work on all CPU cores available.
             Parallel.ForEach(_population, person =>
             {
-                var localRandom = new Random();
+                var localRandom = _random.Value;
                 double deathProbability;
 
                 // If mortality tables are available, then it finds age bracket lower or equal of person's age. 
                 // From that we lookup mortality rate, modify it with MortalityModifier (which we can manually alter)
-                if (person.PersonGender == Gender.Male && Parameters.MaleMortalityRates?.Any() == true)
+                if (person.PersonGender == Gender.Male && Parameters.MaleMortalityRates != null && Parameters.MaleMortalityRates.Any())
                 {
                     var ageBracket = Parameters.MaleMortalityRates.Keys.Where(k => k <= person.Age).DefaultIfEmpty(0).Max();
                     deathProbability = Parameters.MaleMortalityRates[ageBracket] * Parameters.MortalityModifier;
                 }
-                else if (person.PersonGender == Gender.Female && Parameters.FemaleMortalityRates?.Any() == true)
+                else if (person.PersonGender == Gender.Female && Parameters.FemaleMortalityRates != null && Parameters.FemaleMortalityRates.Any())
                 {
                     var ageBracket = Parameters.FemaleMortalityRates.Keys.Where(k => k <= person.Age).DefaultIfEmpty(0).Max();
                     deathProbability = Parameters.FemaleMortalityRates[ageBracket] * Parameters.MortalityModifier;
@@ -121,7 +129,7 @@ public class PopulationSimulator : ISimulationService
                 }
 
                 // Randomly decides if person dies, then add him to collection of deceased.  
-                if (localRandom.NextDouble() < deathProbability)
+                if (localRandom?.NextDouble() < deathProbability)
                 {
                     deceasedThisYearBag.Add(person);
                 }
@@ -136,7 +144,7 @@ public class PopulationSimulator : ISimulationService
             // Parallel birth probability calculations 
             Parallel.ForEach(fertileWomen, woman =>
             {
-                var localRandom = new Random();
+                var localRandom = _random.Value;
                 double birthProbability;
 
                 // If fertility tables are available, then it finds age bracket lower or equal of person's age. 
@@ -162,7 +170,7 @@ public class PopulationSimulator : ISimulationService
 
                 // Randomly decides if women will give birth, based on birth probability.
                 // Then it safely (thread-safe) increments birthThisYear. 
-                if (localRandom.NextDouble() < birthProbability)
+                if (localRandom?.NextDouble() < birthProbability)
                 {
                     Interlocked.Increment(ref birthsThisYear);
                 }

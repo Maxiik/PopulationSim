@@ -145,7 +145,7 @@ public class MainViewModel : INotifyPropertyChanged
     }
 
     /// <summary>
-    /// Synchronously starts the process of loading, parsing, and setting up real data from a file.
+    /// Asynchronously starts the process of loading, parsing, and setting up real data from a file.
     /// </summary>
     private async Task ExecuteLoad()
     {
@@ -155,7 +155,7 @@ public class MainViewModel : INotifyPropertyChanged
         IsBusy = true;
         try
         {
-            var loadedParams = _dataLoader.LoadParametersFromFile(ofd.FileName);
+            var loadedParams = await _dataLoader.LoadParametersFromFileAsync(ofd.FileName);
 
             // Pass the complete, complex parameter object to the simulation service
             _simulationService.Parameters = loadedParams;
@@ -169,9 +169,17 @@ public class MainViewModel : INotifyPropertyChanged
             // Switch the UI to the "RealData" panel
             CurrentMode = SimulationMode.RealData;
         }
+        catch (JsonException jsonEx)
+        {
+            MessageBox.Show($"Error parsing the data file. Please check the file format.\nDetails: {jsonEx.Message}", "Parsing Error", MessageBoxButton.OK, MessageBoxImage.Error);
+        }
+        catch (IOException ioEx)
+        {
+            MessageBox.Show($"Error reading the file from disk.\nDetails: {ioEx.Message}", "File Error", MessageBoxButton.OK, MessageBoxImage.Error);
+        }
         catch (Exception ex)
         {
-            MessageBox.Show($"Error with handling file data:\n{ex.Message}", "Error", MessageBoxButton.OK, MessageBoxImage.Error);
+            MessageBox.Show($"An unexpected error occurred:\n{ex.Message}", "Error", MessageBoxButton.OK, MessageBoxImage.Error);
         }
         finally { IsBusy = false; }
     }

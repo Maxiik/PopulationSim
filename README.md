@@ -1,27 +1,38 @@
-# Zápočtový program: *název vašeho programu*
+# Zápočtový program: Diskrétna Simulácia Populácie
 
-*Tento soubor slouží jako šablona. Vhodně ho upravte podle vašeho projektu. Text psaný kurzívou obsahuje instrukce pro vás – před odevzdáním je prosím odstraňte nebo nahraďte vlastním textem.*
+## Špecifikácia
 
-## Specifikace
+Tento projekt je desktopová aplikácia vytvorená v .NET WPF, ktorá slúži na diskrétnu simuláciu demografického vývoja populácie. Aplikácia pracuje v ročných krokoch a umožňuje modelovať a analyzovať zmeny v populácii na základe komplexnej sady parametrov.
 
-*Sem napište stručnou specifikaci vašeho programu – co váš program má dělat (podobně jako jste mi psali do mailu). Stačí zhruba 1–2 odstavce.*
+Aplikácia podporuje dva hlavné režimy. Prvým je interaktívny **"Sandbox" režim**, kde si používateľ môže manuálne nastavovať základné demografické ukazovatele ako pôrodnosť, úmrtnosť a migráciu a sledovať ich okamžitý vplyv. Tento režim využíva pokročilé matematické modely (Gompertzov-Makehamov zákon pre úmrtnosť a Gaussovu krivku pre plodnosť) pre dosiahnutie realistickejšieho správania. Druhým je **režim reálnych dát**, ktorý umožňuje načítať komplexné demografické dáta (vekové pyramídy, úmrtnostné a pôrodnostné tabuľky) z externého JSON súboru. V tomto režime je možné vykonávať **"čo-ak" analýzu** aplikovaním modifikátorov na reálne dáta a sledovať tak dopady hypotetických scenárov. Výsledky sú dynamicky vizualizované pomocou prepínateľných grafov.
 
-## *Doporučená struktura projektu*
+## Štruktúra projektu
 
-*Je vhodné v repozitáři oddělit zdrojové kódy vašeho programu od dokumentace (a případně testů, pokud je máte). Pro zdrojové kódy tedy vytvořte složku, v C# se nejčastěji pojmenovává podle jména projektu. Například pokud by se váš program jmenoval JMENO_PROJEKTU, tak budete mít složku `JMENO_PROJEKTU` a v ní `JMENO_PROJEKTU.csproj` a `Program.cs` a případně další `.cs` soubory.*
+Projekt je navrhnutý s využitím viacvrstvovej architektúry pre striktné oddelenie zodpovedností:
 
-*Pro dokumentaci je připravena složka `docs`, její obsah vhodně upravte.*
+-   **`PopulationSim.Core/`**: Knižnica tried (.dll) obsahujúca všetku doménovú logiku, dátové modely, simulačný motor a služby pre načítanie dát. Je plne nezávislá od používateľského rozhrania.
+-   **`PopulationSim.WPF/`**: Spustiteľná WPF aplikácia (.exe), ktorá reprezentuje prezentačnú vrstvu. Využíva dizajnový vzor MVVM na prepojenie s `Core` vrstvou.
+-   **`PopulationSim.Tests/`**: Projekt pre unit testy na overenie funkčnosti `Core` vrstvy.
 
-## Instalace a spuštění
+## Inštalácia a spúšťanie
 
-*Pokud je váš program v C#, stačí upravit JMENO_PROJEKTU níže a případně doplnit další informace ke spuštění (jestli má nějaké parametry, vstupní soubory, ...). Pokud je parametrů hodně nebo je potřeba nějaký speciální formát vstupních souborů, nechte tuto sekci jen stručnou a podrobněji to popište v uživatelské dokumentaci (a sem dejte odkaz). Pokud je program v jiném programovacím jazyce nebo pro spuštění vyžaduje instalaci nějakých knihoven či nástrojů, tuto sekci vhodně upravte, abych byl při kontrole schopen nainstalovat si vše potřebné a program spustit.*
+Pre spustenie programu je potrebné mať nainštalovaný **.NET 9 SDK** alebo novší.
 
-Pro spuštění přejděte do složky `JMENO_PROJEKTU` a spusťte příkaz `dotnet run`.
+1.  Naklonujte si repozitár do lokálneho priečinku.
+2.  Otvorte terminál (príkazový riadok) v koreňovom priečinku projektu (tam, kde sa nachádza súbor `PopulationSim.sln`).
+3.  Zostavte (build) celé riešenie pomocou príkazu:
+    ```sh
+    dotnet build
+    ```
+4.  Po úspešnom zostavení spustite WPF aplikáciu:
+    ```sh
+    dotnet run --project PopulationSim.WPF
+    ```
+Aplikácia podporuje načítanie dát z `.json` súboru. Vzorový súbor s reálnymi dátami (`demografia_slovensko_full_2023.json`) a detailný popis ovládania nájdete v používateľskej dokumentácii.
 
-## Dokumentace
+## Dokumentácia
 
-*Tady bude rozcestník k dokumentaci k vašemu programu. Pokud je to potřeba, upravte odkazy na soubory s dokumentací. Pokud dokumentaci nepíšete v Markdownu, uveďte zde, kde ji najdu (např. odkaz na PDF soubor).*
+Detailná dokumentácia k projektu je rozdelená do nasledujúcich častí:
 
-* [Uživatelská dokumentace](docs/user.md)
-* [Ukázky použití](docs/examples.md)
-* [Programátorská dokumentace](docs/programmer.md)
+* [Používateľská dokumentácia](docs/user.md)
+* [Programátorská dokumentácia](docs/programmer.md)

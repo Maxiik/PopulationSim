@@ -54,7 +54,7 @@ Projekt obsahuje sadu unit testov v `PopulationSim.Tests`, ktoré slúžia na au
 Hlavným cieľom testov je:
 
 1.  **Overenie Správnosti Logiky**: Testy kontrolujú, či sa základné operácie, ako je posun o rok alebo reset simulácie, správajú podľa očakávaní.
-2.  **Prevencia Regresie**: Zabezpečujú, že budúce zmeny v kóde (napr. refaktoring alebo pridanie novej funkcie) nepokazia existujúcu funkčnosť.
+2.  **Prevencia Regresie**: Zabezpečujú, že budúce zmeny v kóde (napr. refactoring alebo pridanie novej funkcie) nepokazia existujúcu funkčnosť.
 
 ### Ako Spustiť Testy
 

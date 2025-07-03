@@ -30,6 +30,17 @@ Pre spustenie programu je potrebné mať nainštalovaný **.NET 9 SDK** alebo no
     ```
 Aplikácia podporuje načítanie dát z `.json` súboru. Vzorový súbor s reálnymi dátami (`demografia_slovensko_full_2023.json`) a detailný popis ovládania nájdete v používateľskej dokumentácii.
 
+## Spúšťanie testov
+
+Súčasťou je aj projekt `PopulationSim.Tests`, ktorý obsahuje unit testy pre overenie správnej funkčnosti `Core` knižnice. Testy je možné spustiť z príkazového riadku.
+
+1.  Otvorte terminál v root priečinku projektu (kde sa nachádza `PopulationSim.sln`).
+2.  Spustite testy pomocou príkazu:
+    ```sh
+    dotnet test
+    ```
+Výstup by mal potvrdiť, že všetky testy prebehli úspešne.
+
 ## Dokumentácia
 
 Detailná dokumentácia k projektu je rozdelená do nasledujúcich častí:

@@ -45,6 +45,25 @@ Prezentačná vrstva zodpovedná za interakciu s používateľom.
   - Používa `Data Binding` ({Binding}) na prepojenie UI elementov s vlastnosťami a príkazmi vo MainViewModel.
   - Používa `DataTrigger-y` v rámci `<Style>` na deklaratívne menenie vzhľadu (napr. Visibility, IsEnabled) na základe zmien v stave ViewModelu.
 
+## Overenie Funkčnosti (Unit Testy)
+
+Projekt obsahuje sadu unit testov v `PopulationSim.Tests`, ktoré slúžia na automatizované overovanie core častí `PopulationSim.Core`.
+
+### Účel Testov
+
+Hlavným cieľom testov je:
+
+1.  **Overenie Správnosti Logiky**: Testy kontrolujú, či sa základné operácie, ako je posun o rok alebo reset simulácie, správajú podľa očakávaní.
+2.  **Prevencia Regresie**: Zabezpečujú, že budúce zmeny v kóde (napr. refaktoring alebo pridanie novej funkcie) nepokazia existujúcu funkčnosť.
+
+### Ako Spustiť Testy
+
+Testy sú postavené na frameworku MSTest a je možné ich spustiť jednoduchým príkazom z root priečinku projektu:
+
+```sh
+dotnet test
+```
+
 ## Riešenie Výkonnostných Problémov
 
 Pri tvorení projektu sa vyskytli tieto problémy: 

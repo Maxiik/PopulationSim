@@ -2,15 +2,15 @@
 
 ## Špecifikácia
 
-Tento projekt je desktopová aplikácia vytvorená v .NET WPF, ktorá slúži na diskrétnu simuláciu demografického vývoja populácie. Aplikácia pracuje v ročných krokoch a umožňuje modelovať a analyzovať zmeny v populácii na základe komplexnej sady parametrov.
+Tento projekt je desktopová aplikácia vytvorená v .NET WPF, ktorá slúži na diskrétnu simuláciu demografického vývoja populácie.
 
-Aplikácia podporuje dva hlavné režimy. Prvým je interaktívny **"Sandbox" režim**, kde si používateľ môže manuálne nastavovať základné demografické ukazovatele ako pôrodnosť, úmrtnosť a migráciu a sledovať ich okamžitý vplyv. Tento režim využíva pokročilé matematické modely (Gompertzov-Makehamov zákon pre úmrtnosť a Gaussovu krivku pre plodnosť) pre dosiahnutie realistickejšieho správania. Druhým je **režim reálnych dát**, ktorý umožňuje načítať komplexné demografické dáta (vekové pyramídy, úmrtnostné a pôrodnostné tabuľky) z externého JSON súboru. V tomto režime je možné vykonávať **"čo-ak" analýzu** aplikovaním modifikátorov na reálne dáta a sledovať tak dopady hypotetických scenárov. Výsledky sú dynamicky vizualizované pomocou prepínateľných grafov.
-
+Aplikácia podporuje dva hlavné režimy. Prvým je interaktívny **"Sandbox" režim**, kde si používateľ môže manuálne nastavovať základné demografické ukazovatele ako pôrodnosť, úmrtnosť a migráciu a sledovať ich okamžitý vplyv. Tento režim využíva matematické modely (Gompertzov-Makehamov zákon pre úmrtnosť a Gaussovu krivku pre plodnosť) pre dosiahnutie realistickejšieho správania. Druhým je **režim reálnych dát**, ktorý umožňuje načítať komplexné demografické dáta (vekové pyramídy, úmrtnostné a pôrodnostné tabuľky) z externého JSON súboru. V tomto režime je možné vykonávať **"What-If" analýzu** aplikovaním modifikátorov na reálne dáta a sledovať tak dopady hypotetických scenárov. Výsledky sú dynamicky vizualizované pomocou prepínateľných grafov.
+ 
 ## Štruktúra projektu
 
-Projekt je navrhnutý s využitím viacvrstvovej architektúry pre striktné oddelenie zodpovedností:
+Projekt je navrhnutý s využitím viacvrstvovej architektúry pre `Separation of Concerns`:
 
--   **`PopulationSim.Core/`**: Knižnica tried (.dll) obsahujúca všetku doménovú logiku, dátové modely, simulačný motor a služby pre načítanie dát. Je plne nezávislá od používateľského rozhrania.
+-   **`PopulationSim.Core/`**: Knižnica tried (.dll) obsahujúca všetku doménovú logiku, dátové modely, simulačný engine a služby pre načítanie dát. Je plne nezávislá od používateľského rozhrania.
 -   **`PopulationSim.WPF/`**: Spustiteľná WPF aplikácia (.exe), ktorá reprezentuje prezentačnú vrstvu. Využíva dizajnový vzor MVVM na prepojenie s `Core` vrstvou.
 -   **`PopulationSim.Tests/`**: Projekt pre unit testy na overenie funkčnosti `Core` vrstvy.
 
@@ -19,7 +19,7 @@ Projekt je navrhnutý s využitím viacvrstvovej architektúry pre striktné odd
 Pre spustenie programu je potrebné mať nainštalovaný **.NET 9 SDK** alebo novší.
 
 1.  Naklonujte si repozitár do lokálneho priečinku.
-2.  Otvorte terminál (príkazový riadok) v koreňovom priečinku projektu (tam, kde sa nachádza súbor `PopulationSim.sln`).
+2.  Otvorte terminál (príkazový riadok) v root priečinku projektu (tam, kde sa nachádza súbor `PopulationSim.sln`).
 3.  Zostavte (build) celé riešenie pomocou príkazu:
     ```sh
     dotnet build

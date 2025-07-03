@@ -7,7 +7,7 @@ Táto dokumentácia popisuje, ako spustiť a plnohodnotne používať aplikáciu
 Pre spustenie programu je potrebné mať nainštalovaný **.NET 9 SDK** alebo novší.
 
 1.  Naklonujte si repozitár do lokálneho priečinku.
-2.  Otvorte terminál (príkazový riadok) v koreňovom priečinku projektu (tam, kde sa nachádza súbor `PopulationSim.sln`).
+2.  Otvorte terminál (príkazový riadok) v root priečinku projektu (tam, kde sa nachádza súbor `PopulationSim.sln`).
 3.  Zostavte (build) celé riešenie pomocou príkazu:
     ```sh
     dotnet build
@@ -40,13 +40,13 @@ Toto je predvolený režim po spustení aplikácie. Umožňuje vám voľne exper
     * **Mean Life Expectancy:** Stredná dĺžka života používaná vo výpočtoch úmrtnosti.
 * **Spustenie:** Kliknutím na tlačidlo **"Reset Simulation"** vytvoríte novú populáciu s nastavenými parametrami. Každé kliknutie na **"Run Next Year"** posunie simuláciu o jeden rok.
 
-### 2. Režim Reálnych Dát a "Čo-ak" Analýza
+### 2. Režim Reálnych Dát a "What-If" Analýza
 
 Tento režim sa aktivuje po načítaní dátového súboru a umožňuje analyzovať reálne dáta a modelovať dopady hypotetických zmien.
 
-* **Načítanie dát:** Kliknite na tlačidlo **"Load Data File..."**. Otvorí sa dialóg, kde si vyberiete pripravený `.json` súbor s demografickými dátami. Počas načítavania sa zobrazí indikátor "Spracúvam..." a aplikácia nezamrzne.
+* **Načítanie dát:** Kliknite na tlačidlo **"Load Data File..."**. Otvorí sa okno, kde si vyberiete pripravený `.json` súbor s demografickými dátami. Počas načítavania sa zobrazí indikátor "Updating..." a aplikácia nezamrzne.
 * **Zmena UI:** Po úspešnom načítaní sa ľavý panel automaticky prepne na **"What-If Analysis"**. Pôvodné posuvníky zmiznú a zobrazia sa nové.
-* **Ovládanie "Čo-ak":** Nové posuvníky umožňujú modifikovať načítané dáta:
+* **Ovládanie "What-If":** Nové posuvníky umožňujú modifikovať načítané dáta:
     * **Annual Migration Change:** Umožňuje pridať alebo odobrať fixný počet migrantov každý rok k hodnote z reálnych dát.
     * **Fertility Modifier:** Umožňuje percentuálne zvýšiť alebo znížiť plodnosť oproti reálnym dátam (napr. 110% = o 10% vyššia plodnosť).
     * **Mortality Modifier:** Umožňuje percentuálne zmeniť úmrtnosť (napr. 90% = o 10% nižšia úmrtnosť).

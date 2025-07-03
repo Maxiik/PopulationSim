@@ -4,7 +4,7 @@ Táto dokumentácia vysvetľuje hlavné koncepty, architektúru a štruktúru pr
 
 ## Štruktúra
 
-Aplikácia je navrhnutá s využitím viacvrstvovej architektúry pre zaistenie oddelenia zodpovedností (Separation of Concerns). Hlavným dizajnovým vzorom prezentačnej vrstvy je Model-View-ViewModel (MVVM). Závislosti medzi komponentmi sú spravované pomocou Dependency Injection (DI) kontajnera.
+Aplikácia je navrhnutá s využitím viacvrstvovej architektúry pre zaistenie Separation of Concerns. Hlavným dizajnovým vzorom prezentačnej vrstvy je Model-View-ViewModel (MVVM). Závislosti medzi komponentmi sú spravované pomocou Dependency Injection (DI) kontajnera.
 
 - **PopulationSim.Core**: Doménová vrstva vo forme .NET Class Library. Obsahuje všetku logiku, dátové modely a výpočtové služby, je úplne nezávislá od UI.
 - **PopulationSim.WPF**: Prezentačná vrstva (WPF Aplikácia), ktorá komunikuje s Core vrstvou výlučne cez definované Interfaces.
@@ -24,10 +24,10 @@ Jadro aplikácie, kde prebiehajú všetky výpočty.
   
   - **DataLoader**: Implementuje `IDataLoader`. Jeho metóda LoadParametersFromRealDataAsync je asynchrónna, aby neblokovala UI. CPU-intenzívna transformácia dát (vytvorenie 5.4+ milióna Person objektov z agregovaných kohort) je delegovaná na ThreadPool pomocou Task.Run().
 
-  - **PopulationSimulator**: Implementuje `ISimulationService`. Jeho metóda RunYearStepAsync je vysoko optimalizovaná pre výkon:
+  - **PopulationSimulator**: Implementuje `ISimulationService`. Jeho metóda RunYearStepAsync je optimalizovaná pre výkon:
     - **Paralelizácia**: Používa `Parallel.ForEach` z Task Parallel Library (TPL) na rozdelenie výpočtov úmrtí a narodení na všetky jadrá CPU.
     - **Thread Safety**: Používa `ConcurrentBag<T>` na bezpečné zbieranie výsledkov z paralelných úloh a Interlocked.Increment() na bezpečné sčítavanie.
-    - **Hybridná logika**: Metóda vnútorne kontroluje, či sú v `Parameters` objekte prítomné detailné dátové tabuľky. Ak áno, použije ich. Ak sú null, prepne sa na "sandbox" logiku, ktorá používa sofistikované matematické modely (Gompertzov-Makehamov zákon pre úmrtnosť a Gaussovu krivku pre plodnosť).
+    - **Hybridná logika**: Metóda vnútorne kontroluje, či sú v `Parameters` objekte prítomné detailné dátové tabuľky. Ak áno, použije ich. Ak sú null, prepne sa na "sandbox" logiku, ktorá používa matematické modely (Gompertzov-Makehamov zákon pre úmrtnosť a Gaussovu krivku pre plodnosť).
 
 ### Projekt `PopulationSim.WPF`
 
@@ -37,7 +37,7 @@ Prezentačná vrstva zodpovedná za interakciu s používateľom.
 
 - **ViewModels/MainViewModel.cs**: Centrálny koordinátor.
   - Implementuje `INotifyPropertyChanged` pre reaktívne UI.
-  - Závislosti (ISimulationService, IDataLoader) sú mu vstreknuté cez konštruktor (Constructor Injection).
+  - Závislosti (ISimulationService, IDataLoader) sú mu doručené cez konštruktor (Constructor Injection).
   - Používa vlastné implementácie `ICommand` (RelayCommand, AsyncRelayCommand) na oddelenie akcií od UI.
   - Spravuje stav aplikácie cez vlastnosti `IsBusy` (pre blokovanie UI počas operácií) a `CurrentMode` (pre dynamické prepínanie panelov).
 
@@ -47,7 +47,7 @@ Prezentačná vrstva zodpovedná za interakciu s používateľom.
 
 ## Riešenie Výkonnostných Problémov
 
-Projekt rieši dva hlavné výkonnostné problémy:
+Pri tvorení projektu sa vyskytli tieto problémy: 
 
 - **Zamŕzanie UI pri načítaní dát**:  
   Vyriešené pomocou `async/await` a presunutím CPU-intenzívnej práce na ThreadPool cez Task.Run() v DataLoader-i.
